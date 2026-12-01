@@ -164,4 +164,4 @@ Os fontes (Mermaid) e as imagens ficam em [`docs/uml`](docs/uml).
 | Wheverson de Abreu Lima | 2023010523 |
 | Felipe Mesquita Pinto | 2023010541 |
 
-Professor(a) orientador(a): _a definir_
+Professor orientador: Bruno da Silva Pinho
