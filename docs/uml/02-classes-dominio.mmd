@@ -1,0 +1,92 @@
+classDiagram
+    direction LR
+
+    class Categoria {
+        -Long id
+        -String nome
+        +renomear(nome)
+    }
+    class Fornecedor {
+        -Long id
+        -String nome
+        -String cnpj
+        -String telefone
+        -String email
+        +atualizar(...)
+    }
+    class Produto {
+        -Long id
+        -String nome
+        -String descricao
+        -Long categoriaId
+        -Long fornecedorId
+        -BigDecimal precoCusto
+        -BigDecimal precoVenda
+        -boolean ativo
+        +margemPercentual() BigDecimal
+        +criarVariacao(tamanho, cor, minimo) Variacao
+        +desativar()
+    }
+    class Variacao {
+        -Long id
+        -Long produtoId
+        -String sku
+        -String tamanho
+        -String cor
+        -int quantidade
+        -int estoqueMinimo
+        +entrar(qtd)
+        +retirar(qtd)
+        +ajustarPara(qtdContada)
+        +isEstoqueBaixo() boolean
+        +sugestaoDeReposicao() int
+    }
+    class Movimentacao {
+        <<record>>
+        +Long id
+        +Long variacaoId
+        +TipoMovimentacao tipo
+        +int quantidade
+        +int saldoAnterior
+        +int saldoPosterior
+        +String motivo
+        +String responsavel
+        +LocalDateTime dataHora
+    }
+    class TipoMovimentacao {
+        <<enumeration>>
+        ENTRADA_COMPRA
+        SAIDA_VENDA
+        DEVOLUCAO_CLIENTE
+        SAIDA_PERDA
+        AJUSTE_INVENTARIO
+    }
+    class RegraDeMovimentacao {
+        <<interface>>
+        +tipo() TipoMovimentacao
+        +aplicar(variacao, qtd, motivo)
+    }
+    class EntradaPorCompra
+    class SaidaPorVenda
+    class DevolucaoDeCliente
+    class SaidaPorPerda
+    class AjusteDeInventario
+    class CatalogoDeRegras {
+        -Map~TipoMovimentacao, RegraDeMovimentacao~ regras
+        +para(tipo) RegraDeMovimentacao
+    }
+
+    Categoria "1" <-- "0..*" Produto : categoriaId
+    Fornecedor "0..1" <-- "0..*" Produto : fornecedorId
+    Produto "1" <-- "0..*" Variacao : produtoId
+    Produto ..> Variacao : «create»
+    Variacao "1" <-- "0..*" Movimentacao : variacaoId
+    Movimentacao --> TipoMovimentacao
+
+    RegraDeMovimentacao <|.. EntradaPorCompra
+    RegraDeMovimentacao <|.. SaidaPorVenda
+    RegraDeMovimentacao <|.. DevolucaoDeCliente
+    RegraDeMovimentacao <|.. SaidaPorPerda
+    RegraDeMovimentacao <|.. AjusteDeInventario
+    CatalogoDeRegras o--> "5" RegraDeMovimentacao
+    RegraDeMovimentacao ..> Variacao : altera saldo

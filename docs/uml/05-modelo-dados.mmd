@@ -1,0 +1,47 @@
+erDiagram
+    CATEGORIA ||--o{ PRODUTO : agrupa
+    FORNECEDOR |o--o{ PRODUTO : fornece
+    PRODUTO ||--o{ VARIACAO : "possui grade"
+    VARIACAO ||--o{ MOVIMENTACAO : registra
+
+    CATEGORIA {
+        bigint id PK
+        varchar nome UK
+    }
+    FORNECEDOR {
+        bigint id PK
+        varchar nome
+        varchar cnpj
+        varchar telefone
+        varchar email
+    }
+    PRODUTO {
+        bigint id PK
+        varchar nome
+        varchar descricao
+        bigint categoria_id FK
+        bigint fornecedor_id FK
+        numeric preco_custo
+        numeric preco_venda
+        boolean ativo
+    }
+    VARIACAO {
+        bigint id PK
+        bigint produto_id FK
+        varchar sku UK
+        varchar tamanho
+        varchar cor
+        int quantidade
+        int estoque_minimo
+    }
+    MOVIMENTACAO {
+        bigint id PK
+        bigint variacao_id FK
+        varchar tipo
+        int quantidade
+        int saldo_anterior
+        int saldo_posterior
+        varchar motivo
+        varchar responsavel
+        timestamp data_hora
+    }

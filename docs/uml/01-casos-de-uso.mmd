@@ -1,0 +1,25 @@
+flowchart LR
+    gerente["👤 Gerente / Proprietário"]
+    vendedor["👤 Vendedor(a)"]
+    sistema["🖥️ Sistema de vendas<br/>(integração futura)"]
+
+    subgraph API["API de Estoque — William Modas"]
+        direction TB
+        UC1(["UC01 Manter categorias"])
+        UC2(["UC02 Manter fornecedores"])
+        UC3(["UC03 Manter produtos"])
+        UC4(["UC04 Cadastrar variação (grade)"])
+        UC5(["UC05 Consultar saldo por SKU"])
+        UC6(["UC06 Registrar movimentação"])
+        UC7(["UC07 Consultar histórico"])
+        UC8(["UC08 Relatório de estoque baixo"])
+        UC9(["UC09 Relatório de valor em estoque"])
+        UC10(["UC10 Relatório de produtos parados"])
+        UC11(["UC11 Emitir alerta de estoque baixo"])
+    end
+
+    gerente --- UC1 & UC2 & UC3 & UC4 & UC7 & UC8 & UC9 & UC10
+    gerente --- UC6
+    vendedor --- UC5 & UC6
+    sistema -.- UC6
+    UC6 -. "«include»" .-> UC11

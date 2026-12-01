@@ -1,0 +1,43 @@
+sequenceDiagram
+    autonumber
+    actor V as Vendedor(a)
+    participant C as MovimentacaoController
+    participant S as MovimentacaoService
+    participant VR as VariacaoRepository
+    participant CR as CatalogoDeRegras
+    participant R as SaidaPorVenda («Strategy»)
+    participant VA as Variacao
+    participant MR as MovimentacaoRepository
+    participant P as PublicadorDeEventos
+    participant L as AlertaEstoqueBaixoListener
+
+    V->>C: POST /api/movimentacoes {variacaoId, SAIDA_VENDA, 2}
+    C->>C: valida corpo (Bean Validation)
+    C->>S: registrar(comando)
+    activate S
+    Note over S: início da transação
+    S->>VR: buscarPorIdParaAtualizacao(id)
+    VR-->>S: variacao (SELECT ... FOR UPDATE)
+    S->>CR: para(SAIDA_VENDA)
+    CR-->>S: SaidaPorVenda
+    S->>R: aplicar(variacao, 2, motivo)
+    R->>VA: retirar(2)
+    alt saldo insuficiente
+        VA-->>S: EstoqueInsuficienteException
+        Note over S: rollback
+        S-->>C: exceção
+        C-->>V: 422 Problem Details
+    else saldo suficiente
+        VA-->>R: saldo atualizado
+        S->>VR: salvar(variacao)
+        S->>MR: salvar(Movimentacao.registrar(...))
+        MR-->>S: movimentação com id
+        opt saldo ≤ estoque mínimo
+            S->>P: publicar(EstoqueBaixoEvent)
+            P->>L: aoFicarComEstoqueBaixo(evento)
+        end
+        Note over S: commit
+        S-->>C: movimentação
+        C-->>V: 201 Created {saldoAnterior, saldoPosterior, ...}
+    end
+    deactivate S

@@ -1,0 +1,41 @@
+flowchart LR
+    cliente["Cliente HTTP<br/>Postman · Swagger UI<br/>futuro front-end"]
+
+    subgraph WEB["web"]
+        direction TB
+        w1["Controllers REST"]
+        w2["DTOs + Bean Validation"]
+        w3["TratadorDeErros<br/>(Problem Details)"]
+    end
+
+    subgraph APP["application"]
+        direction TB
+        a1["Services (casos de uso)"]
+        a2["«porta» ExecutorTransacional<br/>«porta» PublicadorDeEventos"]
+    end
+
+    subgraph DOM["domain — Java puro"]
+        direction TB
+        d1["Entidades e regras<br/>Produto · Variacao · Movimentacao"]
+        d2["Strategy<br/>RegraDeMovimentacao"]
+        d3["«porta» *Repository"]
+    end
+
+    subgraph INFRA["infrastructure"]
+        direction TB
+        i1["Adapters JPA"]
+        i2["TransacaoSpringAdapter<br/>SpringPublicadorDeEventos"]
+        i3["CasosDeUsoConfig<br/>(injeção de dependência)"]
+    end
+
+    db[("PostgreSQL<br/>+ Flyway")]
+
+    cliente --> WEB
+    WEB -->|usa| APP
+    APP -->|usa| DOM
+    INFRA -. "implementa portas" .-> APP
+    INFRA -. "implementa portas" .-> DOM
+    INFRA --> db
+
+    classDef nucleo fill:#fff3d6,stroke:#b8860b
+    class DOM nucleo
